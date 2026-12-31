@@ -227,7 +227,7 @@ namespace FreeLife.World
             cameraObject.GetComponent<Camera>().fieldOfView = 65f;
         }
 
-        private void SaveProgress()
+        public void SaveProgress()
         {
             if (saveData == null || player == null)
                 return;

@@ -2,6 +2,7 @@ using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
 using FreeLife.World;
+using UnityEngine.SceneManagement;
 
 namespace FreeLife.UI
 {
@@ -13,7 +14,9 @@ namespace FreeLife.UI
         private Text statusText;
         private FreeLife.Player.PlayerController player;
         private GameObject brakeButton;
+        private GameObject pausePanel;
         private bool arabic;
+        private bool paused;
 
         public static void SetMoveInput(Vector2 value) => MoveInput = value;
         public static void SetBrake(bool value) => BrakeHeld = value;
@@ -59,12 +62,17 @@ namespace FreeLife.UI
 
             brakeButton = CreateActionButton(canvas.transform, arabic ? "فرامل" : "BRAKE", new Vector2(1f, 0f), new Vector2(-390f, 105f), () => SetBrake(true), () => SetBrake(false), true);
             brakeButton.SetActive(false);
+            CreateActionButton(canvas.transform, arabic ? "إيقاف" : "PAUSE", new Vector2(1f, 1f), new Vector2(-82f, -82f), TogglePause, null, false);
+            CreatePausePanel(canvas);
         }
 
         private void Update()
         {
             if (statusText == null)
                 return;
+
+            if (Input.GetKeyDown(KeyCode.Escape))
+                TogglePause();
 
             string cash = CityWorldBuilder.Instance != null ? CityWorldBuilder.Instance.CurrentCash.ToString("0") : "0";
             bool driving = CityWorldBuilder.Instance != null && CityWorldBuilder.Instance.IsDriving;
@@ -73,6 +81,45 @@ namespace FreeLife.UI
             statusText.text = (arabic ? (driving ? "تقود السيارة" : "سيراً على الأقدام") : (driving ? "DRIVING" : "ON FOOT")) +
                 (arabic ? "  |  الرصيد: " : "  |  Cash: E£") + cash +
                 (arabic ? "  |  E: دخول / خروج" : "  |  E: Enter / Exit");
+        }
+
+        private void TogglePause()
+        {
+            paused = !paused;
+            Time.timeScale = paused ? 0f : 1f;
+            SetMoveInput(Vector2.zero);
+            SetBrake(false);
+            if (player != null)
+                player.SetRunning(false);
+            if (pausePanel != null)
+                pausePanel.SetActive(paused);
+        }
+
+        private void CreatePausePanel(Canvas canvas)
+        {
+            pausePanel = CreatePanel(canvas.transform, "Pause panel", new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(600f, 560f), new Color(0.03f, 0.05f, 0.08f, 0.96f));
+            RectTransform panelRect = pausePanel.GetComponent<RectTransform>();
+            panelRect.anchorMin = new Vector2(0.5f, 0.5f);
+            panelRect.anchorMax = new Vector2(0.5f, 0.5f);
+            panelRect.pivot = new Vector2(0.5f, 0.5f);
+
+            Text title = CreateText(pausePanel.transform, "Pause title", new Vector2(0.5f, 0.82f), Vector2.zero, new Vector2(560f, 90f), 38, TextAnchor.MiddleCenter);
+            title.text = arabic ? "تم الإيقاف مؤقتاً" : "GAME PAUSED";
+
+            CreateActionButton(pausePanel.transform, arabic ? "استكمال" : "RESUME", new Vector2(0.5f, 0.55f), Vector2.zero, TogglePause, null, false);
+            CreateActionButton(pausePanel.transform, arabic ? "حفظ والعودة للقائمة" : "SAVE & MAIN MENU", new Vector2(0.5f, 0.32f), Vector2.zero, () =>
+            {
+                if (CityWorldBuilder.Instance != null)
+                    CityWorldBuilder.Instance.SaveProgress();
+                Time.timeScale = 1f;
+                SceneManager.LoadScene("MainMenu");
+            }, null, false);
+            pausePanel.SetActive(false);
+        }
+
+        private void OnDestroy()
+        {
+            Time.timeScale = 1f;
         }
 
         private static GameObject CreatePanel(Transform parent, string name, Vector2 anchor, Vector2 offset, Vector2 size, Color color)

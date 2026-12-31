@@ -24,6 +24,10 @@
 3. تأكد أن `MainMenu` و`City` موجودان ضمن Scenes In Build بالترتيب، ثم اختر `Build` لإنتاج APK. لإنتاج AAB فعّل `Build App Bundle (Google Play)` أولاً.
 4. استخدم `Player Settings` لضبط Package Name وMinimum API وOrientation والتوقيع قبل التوزيع.
 
+## بناء Android على GitHub Actions
+
+يشتغل Workflow المرفق من أي Push إلى فرع `main` أو من زر التشغيل اليدوي في تبويب Actions. قبل أول بناء فعّل الـ Workflow، وأضف سر ترخيص Unity باسم `UNITY_LICENSE` (يمكن أيضاً استخدام أسرار تسجيل Unity للبراهين القديمة حسب طريقة الترخيص). يطلّع التشغيل ملف APK باسم `Free-Life.apk` كـ Artifact قابل للتحميل.
+
 لم يتم بناء APK أو اختبار المشروع داخل Unity في هذه البيئة؛ Unity Editor وأدوات Android غير متاحة هنا. يجب التحقق من الاستيراد والبناء على جهاز يحتوي على Unity.
 
 ## بنية المشروع

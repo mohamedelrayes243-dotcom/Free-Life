@@ -13,10 +13,19 @@ jobs:
   buildAndroid:
     name: Build Android APK
     runs-on: ubuntu-latest
+    timeout-minutes: 45
 
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+
+      - name: Cache Unity Library
+        uses: actions/cache@v4
+        with:
+          path: Library
+          key: Library-${{ runner.os }}-${{ hashFiles('Packages/manifest.json') }}-${{ hashFiles('ProjectSettings/ProjectVersion.txt') }}
+          restore-keys: |
+            Library-${{ runner.os }}-
 
       - name: Build Android project
         uses: game-ci/unity-builder@v4
@@ -29,10 +38,11 @@ jobs:
           unityVersion: 2022.3.62f1
           targetPlatform: Android
           androidExportType: androidPackage
+          buildMethod: FreeLife.EditorTools.AndroidBuild.Build
 
       - name: Upload Android APK
         uses: actions/upload-artifact@v4
         with:
           name: Free-Life-Android
-          path: build/Android
+          path: build/Android/*.apk
           if-no-files-found: error
